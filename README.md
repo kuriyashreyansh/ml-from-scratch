@@ -1,1 +1,1 @@
-# ml_from_scratch
+# ml-from-scratch
