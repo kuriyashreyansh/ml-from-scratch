@@ -1,8 +1,8 @@
 import numpy as np
 def make_data(seed=0,n=200):
     rng = np.random.default_rng(seed)
-    X0 = rng.normal([-3, -3], 1.0, (n // 2, 2))
-    X1 = rng.normal([3, 3], 1.0, (n // 2, 2))
+    X0 = rng.normal([-1, -1], 1.0, (n // 2, 2))
+    X1 = rng.normal([1, 1], 1.0, (n // 2, 2))
     X = np.vstack([X0, X1])
     y = np.hstack([np.zeros(n // 2), np.ones(n // 2)])
     X = np.hstack([np.ones((n, 1)), X])   # first column of 1s is the bias term
@@ -62,6 +62,6 @@ if __name__=="__main__":
     print(sigmoid(0),logloss(X,np.zeros(3),y))
 
     print(grad(X,np.zeros(3),y).shape)
-    print(perceptron(X,y))
+    print(w=perceptron(X,y))
     pred=(X@w>=0).astype(int)
     print(np.mean(pred==y))
