@@ -43,6 +43,18 @@ def perceptron(X, y, lr=1.0, epochs=20):
                 mistakes += 1
         print(ep, mistakes)
     return w
+def pocket_perceptron(X, y, lr=1.0, epochs=20):
+    w = np.zeros(X.shape[1])
+    best_w, best_err = w.copy(), len(y)
+    for ep in range(epochs):
+        for i in range(len(y)):
+            y_hat = int(np.dot(X[i], w) >= 0)
+            if y_hat != y[i]:
+                w = w + lr * (y[i] - y_hat) * X[i]
+        err = np.sum((X @ w >= 0).astype(int) != y)
+        if err < best_err:
+            best_w, best_err = w, err
+    return best_w
 
 if __name__=="__main__":
     X,y=make_data()
@@ -62,6 +74,9 @@ if __name__=="__main__":
     print(sigmoid(0),logloss(X,np.zeros(3),y))
 
     print(grad(X,np.zeros(3),y).shape)
-    print(w=perceptron(X,y))
+    print(perceptron(X,y))
+    w=perceptron(X,y)
     pred=(X@w>=0).astype(int)
     print(np.mean(pred==y))
+    q=pocket_perceptron(X,y)
+    print(np.mean((X@q>=0).astype(int)==y))
