@@ -1,4 +1,5 @@
 import numpy as np
+from collections import Counter
 def make_data(seed=0,n=200):
     rng = np.random.default_rng(seed)
     X0 = rng.normal([-1, -1], 1.0, (n // 2, 2))
@@ -56,6 +57,32 @@ def pocket_perceptron(X, y, lr=1.0, epochs=20):
             best_w, best_err = w, err
     return best_w
 
+docs = [("win money now", 1), ("free money offer", 1), ("win a free prize", 1),
+        ("meeting at noon", 0), ("lunch at noon", 0), ("project meeting notes", 0)]
+
+def train_nb(docs):
+    vocab = sorted({w for text, _ in docs for w in text.split()})
+    counts = {0: Counter(), 1: Counter()}
+    n_docs = {0: 0, 1: 0}
+    for text, label in docs:
+        counts[label].update(text.split())
+        n_docs[label] += 1
+    priors = {c: n_docs[c] / len(docs) for c in (0, 1)}
+    return vocab, counts, priors
+
+def predict(text, vocab, counts, priors):
+    V = len(vocab)
+    scores = {}
+    for c in (0, 1):
+        total = sum(counts[c].values())
+        score = np.log(priors[c])
+        for w in text.split():
+            if w in vocab:
+                score += np.log((counts[c][w] + 1) / (total + V))
+        scores[c] = score
+    return max(scores, key=scores.get)
+
+
 if __name__=="__main__":
     X,y=make_data()
 
@@ -80,3 +107,7 @@ if __name__=="__main__":
     print(np.mean(pred==y))
     q=pocket_perceptron(X,y)
     print(np.mean((X@q>=0).astype(int)==y))
+    vocab, counts, priors=train_nb(docs)
+    print(predict("free money",vocab, counts, priors))
+    print(predict("noon meeting",vocab, counts, priors))
+    print(predict("banana",vocab, counts, priors))
